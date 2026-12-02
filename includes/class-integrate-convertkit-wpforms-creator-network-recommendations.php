@@ -330,7 +330,7 @@ class Integrate_ConvertKit_WPForms_Creator_Network_Recommendations {
 			}
 
 			// Fetch Creator Network Recommendations script URL.
-			$script_url = $this->get_creator_network_recommendations_script( $this->form_get_connection( $form ) );
+			$script_url = $this->get_creator_network_recommendations_script( $this->form_get_connection( $form ), false );
 
 			// Bail if an error occured fetching the script, or no script exists,
 			// because Creator Network Recommendations are not enabled on the
@@ -526,7 +526,7 @@ class Integrate_ConvertKit_WPForms_Creator_Network_Recommendations {
 	 *
 	 * @return  WP_Error|bool|string
 	 */
-	private function get_creator_network_recommendations_script( $account_id, $force = true ) {
+	private function get_creator_network_recommendations_script( $account_id, $force = false ) {
 
 		// Get Creator Network Recommendations script URL.
 		if ( ! $force ) {
