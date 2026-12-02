@@ -244,6 +244,89 @@ class RecommendationsCest
 	}
 
 	/**
+	 * Tests that the Creator Network Recommendations script URL stored when saving the form
+	 * is used on the frontend, and the Kit API isn't queried on each page load.
+	 *
+	 * @since   2.0.3
+	 *
+	 * @param   EndToEndTester $I  Tester.
+	 */
+	public function testCreatorNetworkRecommendationsScriptIsCached(EndToEndTester $I)
+	{
+		// Setup Plugin.
+		$accountID = $I->setupWPFormsIntegration($I);
+
+		// Create Form.
+		$wpFormsID = $I->createWPFormsForm($I);
+
+		// Enable Creator Network Recommendations on the form's settings.
+		$I->enableWPFormsSettingCreatorNetworkRecommendations(
+			$I,
+			wpFormID: $wpFormsID,
+			accountID: $accountID
+		);
+
+		// Create a Page with the WPForms shortcode as its content.
+		$pageID = $I->createPageWithWPFormsShortcode($I, $wpFormsID);
+
+		// Load the Page on the frontend site, confirming the recommendations script was loaded.
+		$I->seeCreatorNetworkRecommendationsScript($I, $pageID);
+
+		// Clear recorded Kit API requests.
+		$I->haveOptionInDatabase('kit_api_log', []);
+
+		// Load the Page on the frontend site twice more.
+		$I->seeCreatorNetworkRecommendationsScript($I, $pageID);
+		$I->seeCreatorNetworkRecommendationsScript($I, $pageID);
+
+		// Confirm the Kit API was not queried for the recommendations script.
+		$I->assertCount(0, $I->grabKitAPIRequests($I, 'GET', 'recommendations_script'));
+	}
+
+	/**
+	 * Tests that the Creator Network Recommendations script URL stored in the database
+	 * is enqueued on the frontend, without querying the Kit API.
+	 *
+	 * @since   2.0.3
+	 *
+	 * @param   EndToEndTester $I  Tester.
+	 */
+	public function testCreatorNetworkRecommendationsScriptUsesStoredURL(EndToEndTester $I)
+	{
+		// Setup Plugin.
+		$accountID = $I->setupWPFormsIntegration($I);
+
+		// Create Form.
+		$wpFormsID = $I->createWPFormsForm($I);
+
+		// Enable Creator Network Recommendations on the form's settings.
+		$I->enableWPFormsSettingCreatorNetworkRecommendations(
+			$I,
+			wpFormID: $wpFormsID,
+			accountID: $accountID
+		);
+
+		// Create a Page with the WPForms shortcode as its content.
+		$pageID = $I->createPageWithWPFormsShortcode($I, $wpFormsID);
+
+		// Store a different recommendations script URL, and clear recorded Kit API requests.
+		$I->haveOptionInDatabase('convertkit_wpforms_creator_network_recommendations_' . $accountID, 'https://example.com/recommendations.js');
+		$I->haveOptionInDatabase('kit_api_log', []);
+
+		// Load the Page on the frontend site.
+		$I->amOnPage('/?p=' . $pageID);
+
+		// Check that no PHP warnings or notices were output.
+		$I->checkNoWarningsAndNoticesOnScreen($I);
+
+		// Confirm the stored recommendations script URL was enqueued.
+		$I->seeElementInDOM('script[src^="https://example.com/recommendations.js"]');
+
+		// Confirm the Kit API was not queried for the recommendations script.
+		$I->assertCount(0, $I->grabKitAPIRequests($I, 'GET', 'recommendations_script'));
+	}
+
+	/**
 	 * Deactivate and reset Plugin(s) after each test, if the test passes.
 	 * We don't use _after, as this would provide a screenshot of the Plugin
 	 * deactivation and not the true test error.
