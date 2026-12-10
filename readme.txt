@@ -3,9 +3,9 @@ Contributors: nathanbarry, convertkit, billerickson
 Donate link: https://kit.com
 Tags: form, wpforms, convertkit, email, marketing
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.1
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,10 @@ Please report security bugs found in the source code of the plugin through the [
 2. WPForms Kit Form Settings when editing a WPForms Form at Marketing > Kit
 
 == Changelog ==
+
+### 2.0.4 2026-12-10
+* Updated: WordPress Libraries to 2.9.0
+* Updated: Tested with WordPress 7.2
 
 ### 2.0.3 2026-12-02
 * Fix: Creator Network Recommendations: Use stored script URL, instead of querying the Kit API on every page load
